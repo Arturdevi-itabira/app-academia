@@ -96,11 +96,11 @@ function chave(y,m,d){return y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2)}
 function dsem(k){var p=k.split("-");return (new Date(+p[0],+p[1]-1,+p[2]).getDay()+6)%7}
 function corSes(id){var s=ses(id);return s?s.c:"#7a7e88"}
 function vC(){
-  var hj=hoje(),y=cm.y,m=cm.m,ini=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),cont=0,dias={};
-  var tit=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  var hj=hoje(),y=cm.y,m=cm.m,ini=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate(),cont=0,dias={};
+  var tit0=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),tit=tit0.charAt(0).toUpperCase()+tit0.slice(1);
   H.forEach(function(e){(dias[e.d]=dias[e.d]||[]).push(e)});
   var h='<div class="cal-h"><button class="ib" data-cal="prev" aria-label="Mês anterior">‹</button><b>'+q(tit)+'</b><button class="ib" data-cal="next" aria-label="Próximo mês">›</button></div><div class="cal">';
-  DN.forEach(function(n){h+='<div class="wd">'+n+'</div>'});
+  ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(function(n){h+='<div class="wd">'+n+'</div>'});
   for(var i=0;i<ini;i++)h+='<div></div>';
   for(var d=1;d<=nd;d++){
     var k=chave(y,m,d),es=dias[k]||[],sp=ses(P.week[dsem(k)]),dots="";
@@ -121,11 +121,27 @@ function vC(){
   return h+'</div>'}
 
 /* ---------- Reordenar exercícios arrastando ---------- */
-var dg=null,dly=0,draf=0;
+var dg=null,dly=0,dof=0,dty=0,draf=0;
+function tyOf(el){var s=(window.getComputedStyle(el).translate||""),m=/(-?[\d.]+)px\s*$/.exec(s);return m?+m[1]:0}
+/* flip: executa fn() e anima os outros cartões do lugar antigo para o novo */
+function flip(fn){
+  var els=[].slice.call(app.querySelectorAll(".ex")).filter(function(x){return x!==dg}),
+      ant=els.map(function(x){return x.getBoundingClientRect().top}),cur=els.map(tyOf);
+  fn();
+  els.forEach(function(x,i){
+    var dy=ant[i]-x.getBoundingClientRect().top+cur[i];
+    if(Math.abs(dy-cur[i])<0.5)return;
+    x.style.transition="none";x.style.translate="0 "+dy+"px";void x.offsetWidth;
+    x.style.transition="";x.style.translate="0 0";
+  });
+}
 app.addEventListener("pointerdown",function(e){
   var h=e.target.closest&&e.target.closest(".hd");if(!h||(e.pointerType=="mouse"&&e.button!==0))return;
   var el=h.closest(".ex");if(!el)return;
-  e.preventDefault();dg=el;dly=e.clientY;el.classList.add("drag");document.body.classList.add("dragging");
+  e.preventDefault();
+  dg=el;dly=e.clientY;dof=e.clientY-el.getBoundingClientRect().top;dty=0;
+  el.classList.add("drag");document.body.classList.add("dragging");
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
   window.addEventListener("pointermove",dmove,{passive:false});
   window.addEventListener("pointerup",dfim);window.addEventListener("pointercancel",dfim);
   dloop();
@@ -134,17 +150,23 @@ function dmove(e){if(!dg)return;e.preventDefault();dly=e.clientY}
 function dloop(){
   if(!dg)return;
   if(dly<90)window.scrollBy(0,-10);else if(dly>window.innerHeight-90)window.scrollBy(0,10);
-  var lst=[].slice.call(app.querySelectorAll(".ex")).filter(function(x){return x!==dg}),alvo=null;
-  for(var i=0;i<lst.length;i++){var r=lst[i].getBoundingClientRect();if(dly<r.top+r.height/2){alvo=lst[i];break}}
-  if(alvo){if(dg.nextElementSibling!==alvo)alvo.parentNode.insertBefore(dg,alvo)}
-  else if(lst.length){var u=lst[lst.length-1];if(u.nextElementSibling!==dg)u.parentNode.insertBefore(dg,u.nextSibling)}
+  var r=dg.getBoundingClientRect(),top=dly-dof,cy=top+r.height/2,alvo=null,
+      lst=[].slice.call(app.querySelectorAll(".ex")).filter(function(x){return x!==dg});
+  for(var i=0;i<lst.length;i++){var rr=lst[i].getBoundingClientRect(),lay=rr.top-tyOf(lst[i]);if(cy<lay+rr.height/2){alvo=lst[i];break}}
+  var mover=null;
+  if(alvo){if(dg.nextElementSibling!==alvo)mover=function(){alvo.parentNode.insertBefore(dg,alvo)}}
+  else if(lst.length){var u=lst[lst.length-1];if(u.nextElementSibling!==dg)mover=function(){u.parentNode.insertBefore(dg,u.nextSibling)}}
+  if(mover){flip(mover);r=dg.getBoundingClientRect()}
+  dty=top-(r.top-dty);dg.style.translate="0 "+dty+"px";
   draf=requestAnimationFrame(dloop);
 }
 function dfim(){
   if(!dg)return;
-  cancelAnimationFrame(draf);
+  var el=dg;dg=null;cancelAnimationFrame(draf);
   window.removeEventListener("pointermove",dmove);window.removeEventListener("pointerup",dfim);window.removeEventListener("pointercancel",dfim);
-  dg.classList.remove("drag");document.body.classList.remove("dragging");dg=null;
+  document.body.classList.remove("dragging");
+  el.classList.remove("drag");el.classList.add("settle");el.style.translate="0 0";
+  setTimeout(function(){el.classList.remove("settle");el.style.translate=""},340);
   var s=ses(P.week[sel]);if(!s)return;
   var mapa={};s.ex.forEach(function(x){mapa[x.id]=x});
   var nov=[].slice.call(app.querySelectorAll(".ex")).map(function(x){return mapa[x.dataset.xid]}).filter(Boolean);
