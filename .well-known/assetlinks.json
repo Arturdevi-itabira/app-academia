@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.arturdevi_itabira.twa",
+    "sha256_cert_fingerprints": [
+      "80:18:56:01:0D:FE:7D:28:15:9D:C0:4D:CF:F3:AC:4E:13:6A:37:62:DA:F2:7B:50:FF:A6:E5:98:C4:2C:BE:38"
+    ]
+  }
+}]
