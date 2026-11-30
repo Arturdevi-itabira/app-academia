@@ -15,7 +15,7 @@
 </head>
 <body>
 <main>
-<h1>Plano de hipertrofia</h1>
+<h1 class="sr">Ficha de treino</h1>
 <nav class="mode" aria-label="Modo"><button data-m="t" aria-pressed="true">Treino</button><button data-m="c" aria-pressed="false">Calendário</button><button data-m="h" aria-pressed="false">Histórico</button><button data-m="e" aria-pressed="false">Editar</button></nav>
 <div id="app"></div>
 <section class="bk" id="bk" aria-label="Backup" hidden>
@@ -29,6 +29,16 @@
 </div>
 </section>
 </main>
+<div id="rt" class="rt" hidden role="group" aria-label="Cronômetro de descanso">
+<div class="rtp"><i id="rtbar"></i></div>
+<div class="rtr"><span id="rtt" class="rtt" role="timer">—</span>
+<button data-t="60">60s</button><button data-t="90">90s</button><button data-t="120">2m</button><button data-t="180">3m</button>
+<button id="rtp" aria-label="Pausar"></button><button id="rtz" aria-label="Zerar"></button></div>
+</div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Detalhes do dia">
+<div class="sh-bd" data-sh="close"></div>
+<div class="sh-track" id="shtrack"></div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
