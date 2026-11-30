@@ -41,7 +41,7 @@ function gravar(k,v){return new Promise(function(res){
 })}
 
 /* ---------- Estado ---------- */
-var P=clone(DEF),S={done:{},log:{},t0:{}},H=[],W=[],CFG={alert:"both"},wkg="",wmsg="",wdt=hoje(),ultimo=null,mode="t",sel=(new Date().getDay()+6)%7,arm=false,pend=null,hx=null,flash="",ab={},showWeek=false;
+var P=clone(DEF),S={done:{},log:{},t0:{}},H=[],W=[],CFG={alert:"both"},wkg="",wmsg="",wdt=hoje(),ultimo=null,mode="t",sel=(new Date().getDay()+6)%7,arm=false,pend=null,hx=null,flash="",ab={};
 function sP(){gravar("plano",P)}
 function sS(){gravar("estado",S)}
 function sH(){gravar("hist",H)}
@@ -63,32 +63,10 @@ function iniciado(s){var t=S.t0&&S.t0[s.id];return t&&Date.now()-t<=LIM?t:0}
 function progTxt(s){var f=0,n=0;s.ex.forEach(function(x){if(S.done[x.id])f++;n+=Number(x.s)||0});var t=iniciado(s);return f+"/"+s.ex.length+" exercícios concluídos · "+n+" séries"+(t?" · iniciado às "+hhmm(t):"")}
 function setLog(id,i,c,v){var L=S.log[id]=S.log[id]||[];while(L.length<=i)L.push({k:"",r:""});L[i][c]=v}
 
-/* ---------- Gesto: arrastar 2x para baixo para revelar a barra da semana ---------- */
-var swY0=0,swCnt=0,swTm=0,swLastDir=0;
-document.addEventListener("touchstart",function(e){
-  if(mode!="t"||e.touches.length!==1||dg)return;
-  swY0=e.touches[0].clientY;
-},{passive:true});
-document.addEventListener("touchend",function(e){
-  if(mode!="t"||!swY0||dg)return;
-  var y1=e.changedTouches[0].clientY,dy=y1-swY0;
-  swY0=0;
-  if(Math.abs(dy)<45)return; // ignora toques curtos
-  var dir=dy>0?1:-1; // 1 = arrastou dedo para baixo, -1 = arrastou dedo para cima
-  if(dir===swLastDir){swCnt++}else{swCnt=1;swLastDir=dir}
-  clearTimeout(swTm);
-  swTm=setTimeout(function(){swCnt=0;swLastDir=0},1500);
-  if(swCnt>=2){
-    swCnt=0;swLastDir=0;
-    if(dir===1&&!showWeek){showWeek=true;draw()}
-    else if(dir===-1&&showWeek){showWeek=false;draw()}
-  }
-},{passive:true});
-
 /* ---------- Telas ---------- */
 function vT(){
   var h="";
-  if(showWeek){
+  {
     h+='<div class="week" role="group" aria-label="Dias da semana">';
     for(var i=0;i<7;i++){var s=ses(P.week[i]);h+='<button class="day" style="--c:'+(s?s.c:"#7a7e88")+'" aria-pressed="'+(i==sel)+'" data-day="'+i+'"><b>'+DN[i]+'</b><span>'+(s?q(s.t.split(" ")[0]):"Folga")+'</span></button>'}
     h+='</div>';
@@ -321,7 +299,7 @@ function concluir(){
 }
 
 /* ---------- Eventos ---------- */
-document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;showWeek=false;draw();window.scrollTo(0,0)}});
+document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;draw();window.scrollTo(0,0)}});
 app.addEventListener("toggle",function(e){var t=e.target;if(t.dataset&&t.dataset.ex)ab[t.dataset.ex]=t.open},true);
 app.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
   if(d.day!=null){sel=+d.day;draw();return}
