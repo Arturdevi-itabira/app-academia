@@ -1,4 +1,5 @@
 {
+  "id": "/app-academia/",
   "name": "Ficha de treino",
   "short_name": "Treino",
   "description": "Plano de treino com anotação de pesos, funciona offline.",
@@ -9,8 +10,11 @@
   "background_color": "#1b1d22",
   "theme_color": "#1b1d22",
   "lang": "pt-BR",
+  "categories": ["fitness", "health", "sports"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
