@@ -1,4 +1,4 @@
-/* Plano de hipertrofia: dados no IndexedDB (com localStorage só como reserva). */
+/* Ficha de treino: dados no IndexedDB (com localStorage só como reserva). */
 var COL=["#e4572e","#2e86ab","#3f9b68","#d99a00","#8a5cc2","#c2477f"];
 var DN=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 function X(a){return a.map(function(r){return{id:r[0],n:r[1],s:r[2],r:r[3],d:r[4]||""}})}
@@ -63,7 +63,7 @@ function vT(){
   for(var i=0;i<7;i++){var s=ses(P.week[i]);h+='<button class="day" style="--c:'+(s?s.c:"#7a7e88")+'" aria-pressed="'+(i==sel)+'" data-day="'+i+'"><b>'+DN[i]+'</b><span>'+(s?q(s.t.split(" ")[0]):"Folga")+'</span></button>'}
   h+='</div>';
   var s=ses(P.week[sel]);
-  if(!s){h+='<div class="head" style="--c:#7a7e88"><h2>Folga</h2><p>Sem treino neste dia. Para mudar, use a aba Editar.</p></div>';return h+regras()}
+  if(!s){h+='<div class="head" style="--c:#7a7e88"><h2>Folga</h2><p>Sem treino neste dia. Para mudar, use a aba Editar.</p></div>';return h}
   h+='<div class="head" style="--c:'+s.c+'"><h2>'+q(s.t)+'</h2><p>'+progTxt(s)+'</p></div>';
   if(flash){h+='<p class="ok" role="status">'+q(flash)+'</p>';flash=""}
   if(!s.ex.length)h+='<p class="prog">Nenhum exercício ainda. Adicione na aba Editar.</p>';
@@ -76,8 +76,7 @@ function vT(){
       (n?'<details data-ex="'+id+'" data-n="'+n+'"'+(ab[x.id]?' open':'')+'><summary>Séries <span>('+f+'/'+n+')</span></summary>'+rows+'</details>':'')+
       '</div><div class="s">'+n+'×'+q(x.r)+'</div></div>'});
   h+='<button class="btn pri big" data-a="fin">Concluir Treino</button><p class="prog">Abra "Séries" para anotar carga e repetições de cada série. Ao concluir, o treino vai para o Histórico, as marcações são desmarcadas e as cargas ficam preenchidas como referência. Tudo fica salvo neste aparelho.</p>';
-  return h+regras()}
-function regras(){return '<div class="rules"><div class="rule"><b>Perto da falha</b><span>Termine a maioria das séries com 1 a 2 repetições sobrando. Nos isoladores, a última série pode ir quase até a falha.</span></div><div class="rule"><b>Progressão</b><span>Quando fizer o topo das repetições em todas as séries, suba a carga e volte para a base da faixa.</span></div><div class="rule"><b>Semana leve</b><span>A cada 6 a 8 semanas, reduza séries e carga por uma semana, ou antes se o rendimento cair.</span></div></div>'}
+  return h}
 function listaEx(){var m={},o=[];P.ses.forEach(function(s){s.ex.forEach(function(x){if(!m[x.id]){m[x.id]=1;o.push({id:x.id,n:x.n,g:s.t})}})});
   H.forEach(function(e){e.ex.forEach(function(x){if(!m[x.id]){m[x.id]=1;o.push({id:x.id,n:x.n,g:"Removidos"})}})});return o}
 function vH(){
