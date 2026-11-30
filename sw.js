@@ -1,6 +1,6 @@
 // Cache offline apenas dos arquivos essenciais: HTML, CSS, JS e ícones.
 // Ao alterar qualquer um deles, aumente o número da versão (treino-v2, v3...).
-var V = "treino-v7";
+var V = "treino-v8";
 var ARQUIVOS = ["./", "index.html", "style.css", "app.js", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
