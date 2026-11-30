@@ -16,7 +16,20 @@
 <body>
 <main>
 <h1 class="sr">Ficha de treino</h1>
-<nav class="mode" aria-label="Modo"><button data-m="t" aria-pressed="true">Treino</button><button data-m="c" aria-pressed="false">Calendário</button><button data-m="h" aria-pressed="false">Histórico</button><button data-m="e" aria-pressed="false">Editar</button></nav>
+<div class="topbar">
+  <nav class="mode" aria-label="Modo">
+    <button data-m="t" aria-pressed="true">Treino</button>
+    <button data-m="c" aria-pressed="false">Calendário</button>
+    <button data-m="h" aria-pressed="false">Histórico</button>
+    <button data-m="e" aria-pressed="false">Editar</button>
+  </nav>
+  <button class="cfg-btn" id="cfgbtn" aria-label="Configurações" title="Configurações">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+</div>
 <div id="app"></div>
 <section class="bk" id="bk" aria-label="Backup" hidden>
 <div class="sec">Backup</div>
@@ -29,16 +42,38 @@
 </div>
 </section>
 </main>
+
 <div id="rt" class="rt" hidden role="group" aria-label="Cronômetro de descanso">
 <div class="rtp"><i id="rtbar"></i></div>
 <div class="rtr"><span id="rtt" class="rtt" role="timer">—</span>
 <button data-t="60">60s</button><button data-t="90">90s</button><button data-t="120">2m</button><button data-t="180">3m</button>
 <button id="rtp" aria-label="Pausar"></button><button id="rtz" aria-label="Zerar"></button></div>
 </div>
+
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Detalhes do dia">
 <div class="sh-bd" data-sh="close"></div>
 <div class="sh-track" id="shtrack"></div>
 </div>
+
+<div id="cfgmodal" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Configurações">
+  <div class="sh-bd" data-cfg="close"></div>
+  <div class="cfg-box">
+    <header>
+      <b>Configurações</b>
+      <button class="sh-x" data-cfg="close" aria-label="Fechar">✕</button>
+    </header>
+    <div class="cfg-body">
+      <div class="sec" style="margin-top:4px">Ao finalizar o timer</div>
+      <div class="cfg-opts" role="radiogroup" aria-label="Alerta do cronômetro">
+        <button class="cfg-opt" data-alert="both" aria-pressed="true">Som e vibração</button>
+        <button class="cfg-opt" data-alert="sound" aria-pressed="false">Somente som</button>
+        <button class="cfg-opt" data-alert="vibrate" aria-pressed="false">Somente vibrar</button>
+      </div>
+      <button class="btn" id="cfgtest" style="width:100%;margin-top:12px">Testar alerta</button>
+    </div>
+  </div>
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>
