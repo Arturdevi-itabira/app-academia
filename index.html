@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plano de hipertrofia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1b1d22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Plano de hipertrofia</h1>
+<nav class="mode" aria-label="Modo"><button data-m="t" aria-pressed="true">Treino</button><button data-m="h" aria-pressed="false">Histórico</button><button data-m="e" aria-pressed="false">Editar</button></nav>
+<div id="app"></div>
+<section class="bk" id="bk" aria-label="Backup" hidden>
+<div class="sec">Backup</div>
+<div class="card">
+<p class="d" id="bkinfo"></p>
+<button class="btn pri" id="bdl">Exportar Dados (.json)</button>
+<button class="btn" id="brs">Importar Dados</button>
+<input type="file" id="bfile" accept="application/json,.json" hidden>
+<div id="bmsg" role="status"></div>
+</div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

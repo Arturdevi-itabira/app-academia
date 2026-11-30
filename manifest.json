@@ -1,0 +1,16 @@
+{
+  "name": "Plano de hipertrofia",
+  "short_name": "Treino",
+  "description": "Plano de treino com anotação de pesos, funciona offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1d22",
+  "theme_color": "#1b1d22",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
