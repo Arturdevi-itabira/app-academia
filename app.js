@@ -41,12 +41,12 @@ function gravar(k,v){return new Promise(function(res){
 })}
 
 /* ---------- Estado ---------- */
-/* S = {done:{idExercicio:true}, log:{idExercicio:[{k:"20",r:"10"},...]}}   H = histórico de treinos concluídos */
-var P=clone(DEF),S={done:{},log:{},t0:{}},H=[],W=[],wkg="",wmsg="",wdt=hoje(),ultimo=null,mode="t",sel=(new Date().getDay()+6)%7,arm=false,pend=null,hx=null,flash="",ab={};
+var P=clone(DEF),S={done:{},log:{},t0:{}},H=[],W=[],CFG={alert:"both"},wkg="",wmsg="",wdt=hoje(),ultimo=null,mode="t",sel=(new Date().getDay()+6)%7,arm=false,pend=null,hx=null,flash="",ab={},showWeek=false;
 function sP(){gravar("plano",P)}
 function sS(){gravar("estado",S)}
 function sH(){gravar("hist",H)}
 function sW(){gravar("peso",W)}
+function sCFG(){gravar("cfg",CFG)}
 function ses(id){for(var i=0;i<P.ses.length;i++)if(P.ses[i].id==id)return P.ses[i];return null}
 var app=document.getElementById("app");
 function hoje(){var n=new Date();return n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2)}
@@ -63,11 +63,36 @@ function iniciado(s){var t=S.t0&&S.t0[s.id];return t&&Date.now()-t<=LIM?t:0}
 function progTxt(s){var f=0,n=0;s.ex.forEach(function(x){if(S.done[x.id])f++;n+=Number(x.s)||0});var t=iniciado(s);return f+"/"+s.ex.length+" exercícios concluídos · "+n+" séries"+(t?" · iniciado às "+hhmm(t):"")}
 function setLog(id,i,c,v){var L=S.log[id]=S.log[id]||[];while(L.length<=i)L.push({k:"",r:""});L[i][c]=v}
 
+/* ---------- Gesto: arrastar 2x para cima para revelar a barra da semana ---------- */
+var swY0=0,swCnt=0,swTm=0,swLastDir=0;
+document.addEventListener("touchstart",function(e){
+  if(mode!="t"||e.touches.length!==1||dg)return;
+  swY0=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  if(mode!="t"||!swY0||dg)return;
+  var y1=e.changedTouches[0].clientY,dy=swY0-y1;
+  swY0=0;
+  if(Math.abs(dy)<45)return; // ignora toques curtos
+  var dir=dy>0?1:-1; // 1 = arrastou dedo para cima, -1 = arrastou dedo para baixo
+  if(dir===swLastDir){swCnt++}else{swCnt=1;swLastDir=dir}
+  clearTimeout(swTm);
+  swTm=setTimeout(function(){swCnt=0;swLastDir=0},1500);
+  if(swCnt>=2){
+    swCnt=0;swLastDir=0;
+    if(dir===1&&!showWeek){showWeek=true;draw()}
+    else if(dir===-1&&showWeek){showWeek=false;draw()}
+  }
+},{passive:true});
+
 /* ---------- Telas ---------- */
 function vT(){
-  var h='<div class="week" role="group" aria-label="Dias da semana">';
-  for(var i=0;i<7;i++){var s=ses(P.week[i]);h+='<button class="day" style="--c:'+(s?s.c:"#7a7e88")+'" aria-pressed="'+(i==sel)+'" data-day="'+i+'"><b>'+DN[i]+'</b><span>'+(s?q(s.t.split(" ")[0]):"Folga")+'</span></button>'}
-  h+='</div>';
+  var h="";
+  if(showWeek){
+    h+='<div class="week" role="group" aria-label="Dias da semana">';
+    for(var i=0;i<7;i++){var s=ses(P.week[i]);h+='<button class="day" style="--c:'+(s?s.c:"#7a7e88")+'" aria-pressed="'+(i==sel)+'" data-day="'+i+'"><b>'+DN[i]+'</b><span>'+(s?q(s.t.split(" ")[0]):"Folga")+'</span></button>'}
+    h+='</div>';
+  }
   var s=ses(P.week[sel]);
   if(!s){h+='<div class="head" style="--c:#7a7e88"><h2>Folga</h2><p>Sem treino neste dia. Para mudar, use a aba Editar.</p></div>';return h}
   h+='<div class="head" style="--c:'+s.c+'"><h2>'+q(s.t)+'</h2><p>'+progTxt(s)+'</p></div>';
@@ -139,7 +164,7 @@ function vC(){
   }
   return h+'</div><p class="prog">'+cont+(cont==1?' dia treinado':' dias treinados')+' neste mês. Bolinha cheia: treino feito. Aro: treino previsto pela rotina semanal. Toque num dia para ver os detalhes e deslize para os lados para trocar de dia.</p><button class="btn" data-cal="today">Ir para hoje</button>'}
 
-/* ---------- Painel do dia (abre sobre o calendário, desliza de dia em dia) ---------- */
+/* ---------- Painel do dia ---------- */
 var shEl=document.getElementById("sheet"),shT=document.getElementById("shtrack"),shBase=null,shTm=0,shSkip=false;
 function addDias(k,n){var p=k.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]+n);return chave(dt.getFullYear(),dt.getMonth(),dt.getDate())}
 function cardDia(k){
@@ -162,7 +187,7 @@ function shCenter(k){
   var c=[].slice.call(shT.children).filter(function(x){return x.dataset.k==k})[0];if(!c)return;
   shSkip=true;shT.scrollLeft=c.offsetLeft-(shT.clientWidth-c.offsetWidth)/2;setTimeout(function(){shSkip=false},250)}
 function shKeep(){var sl=shT.scrollLeft;shSkip=true;shRender();shT.scrollLeft=sl;setTimeout(function(){shSkip=false},250)}
-function shVis(){ /* mantém o dia escolhido visível no calendário, acima do painel */
+function shVis(){
   var c=app.querySelector('.cd[aria-pressed="true"]');if(!c)return;
   var lim=shT.getBoundingClientRect().top-8,r=c.getBoundingClientRect();
   if(r.bottom>lim)window.scrollBy({top:r.bottom-lim+6,behavior:"smooth"});else if(r.top<50)window.scrollBy({top:r.top-50,behavior:"smooth"})}
@@ -188,14 +213,15 @@ shEl.onclick=function(e){
     if(armH!=key){armH=key;shKeep();return}
     H=H.filter(function(x){return!(x.d==d.d&&x.sid==d.sid)});armH=null;sH();info();shKeep();draw()}};
 document.addEventListener("keydown",function(e){
-  if(shEl.hidden)return;
-  if(e.key=="Escape")shClose();
-  else if((e.key=="ArrowRight"||e.key=="ArrowLeft")&&shT.firstChild)shT.scrollBy({left:(e.key=="ArrowRight"?1:-1)*(shT.firstChild.offsetWidth+12),behavior:"smooth"})});
+  if(e.key=="Escape"){
+    if(!cfgModal.hidden)cfgClose();
+    else if(!shEl.hidden)shClose();
+  }
+  else if(!shEl.hidden&&(e.key=="ArrowRight"||e.key=="ArrowLeft")&&shT.firstChild)shT.scrollBy({left:(e.key=="ArrowRight"?1:-1)*(shT.firstChild.offsetWidth+12),behavior:"smooth"})});
 
 /* ---------- Reordenar exercícios arrastando ---------- */
 var dg=null,dly=0,dof=0,dty=0,draf=0;
 function tyOf(el){var s=(window.getComputedStyle(el).translate||""),m=/(-?[\d.]+)px\s*$/.exec(s);return m?+m[1]:0}
-/* flip: executa fn() e anima os outros cartões do lugar antigo para o novo */
 function flip(fn){
   var els=[].slice.call(app.querySelectorAll(".ex")).filter(function(x){return x!==dg}),
       ant=els.map(function(x){return x.getBoundingClientRect().top}),cur=els.map(tyOf);
@@ -295,7 +321,7 @@ function concluir(){
 }
 
 /* ---------- Eventos ---------- */
-document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;draw();window.scrollTo(0,0)}});
+document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;showWeek=false;draw();window.scrollTo(0,0)}});
 app.addEventListener("toggle",function(e){var t=e.target;if(t.dataset&&t.dataset.ex)ab[t.dataset.ex]=t.open},true);
 app.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
   if(d.day!=null){sel=+d.day;draw();return}
@@ -336,6 +362,23 @@ app.onchange=function(e){var t=e.target,d=t.dataset;
   else if(d.wk!=null){P.week[+d.wk]=t.value||null;sP()}
   else if(d.hx!=null){hx=t.value;draw()}};
 
+/* ---------- Configurações ---------- */
+var cfgModal=document.getElementById("cfgmodal"),cfgBtn=document.getElementById("cfgbtn");
+function cfgRender(){
+  cfgModal.querySelectorAll(".cfg-opt").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.alert==CFG.alert);
+  });
+}
+function cfgOpen(){cfgRender();cfgModal.hidden=false}
+function cfgClose(){cfgModal.hidden=true}
+cfgBtn.onclick=cfgOpen;
+cfgModal.onclick=function(e){
+  var b=e.target.closest("[data-cfg],[data-alert],#cfgtest");if(!b)return;
+  if(b.dataset.cfg=="close"){cfgClose();return}
+  if(b.dataset.alert){CFG.alert=b.dataset.alert;sCFG();cfgRender();return}
+  if(b.id=="cfgtest"){initAudio();alarme();return}
+};
+
 /* ---------- Backup ---------- */
 var bmsg=document.getElementById("bmsg"),binfo=document.getElementById("bkinfo"),bfile=document.getElementById("bfile");
 function fmt(iso){try{return new Date(iso).toLocaleDateString("pt-BR")}catch(e){return iso}}
@@ -362,7 +405,7 @@ function limpaEstado(e){var o={done:{},log:{},t0:{}};
   if(e&&e.log&&typeof e.log=="object")for(var j in e.log)if(Array.isArray(e.log[j]))o.log[j]=e.log[j].map(function(a){return{k:String(a&&a.k||""),r:String(a&&a.r||"")}});
   if(e&&e.t0&&typeof e.t0=="object")for(var m in e.t0)if(typeof e.t0[m]=="number"&&isFinite(e.t0[m]))o.t0[m]=e.t0[m];
   return o}
-function migra(s){ /* aceita o formato antigo (marcações e "w"+id) e o novo */
+function migra(s){
   if(s&&s.done&&s.log)return limpaEstado(s);
   var o={done:{},log:{},t0:{}};
   if(s&&typeof s=="object")for(var k in s){
@@ -422,19 +465,28 @@ function tShow(){
   var ic=T.run?IC_PAUSA:IC_PLAY;if(T.ic!=ic){T.ic=ic;rtpb.innerHTML=ic}
   rtpb.setAttribute("aria-label",T.run?"Pausar":"Retomar");
   rtpb.disabled=!(T.run||T.rest>0);rtzb.disabled=!T.tot}
+function initAudio(){
+  try{var AC=window.AudioContext||window.webkitAudioContext;if(!actx&&AC)actx=new AC();if(actx&&actx.state=="suspended")actx.resume()}catch(e){}
+}
 function alarme(){
-  try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}
-  try{if(actx){var t=actx.currentTime;[0,.28,.56].forEach(function(o){
-    var os=actx.createOscillator(),g=actx.createGain();os.frequency.value=880;os.connect(g);g.connect(actx.destination);
-    g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.2);
-    os.start(t+o);os.stop(t+o+.22)})}}catch(e){}}
+  var modo=CFG.alert||"both";
+  if(modo=="both"||modo=="vibrate"){
+    try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}
+  }
+  if(modo=="both"||modo=="sound"){
+    try{if(actx){var t=actx.currentTime;[0,.28,.56].forEach(function(o){
+      var os=actx.createOscillator(),g=actx.createGain();os.frequency.value=880;os.connect(g);g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.2);
+      os.start(t+o);os.stop(t+o+.22)})}}catch(e){}
+  }
+}
 function tTick(){
   if(!T.run)return;
   if(T.fim-Date.now()<=0){T.run=false;T.rest=0;clearInterval(tIv);tIv=0;alarme()}
   tShow()}
 function tRoda(){clearInterval(tIv);tIv=setInterval(tTick,250)}
 function tStart(s){
-  try{var AC=window.AudioContext||window.webkitAudioContext;if(!actx&&AC)actx=new AC();if(actx&&actx.state=="suspended")actx.resume()}catch(e){}
+  initAudio();
   T.tot=s;T.rest=s;T.fim=Date.now()+s*1000;T.run=true;tRoda();tShow()}
 function tPausa(){
   if(T.run){T.rest=Math.max(0,(T.fim-Date.now())/1000);T.run=false;clearInterval(tIv);tIv=0}
@@ -449,9 +501,10 @@ tShow();
 /* ---------- Início ---------- */
 (async function(){
   DB=await abrir();
-  var p=await ler("plano"),s=await ler("estado"),h=await ler("hist"),w=await ler("peso");
+  var p=await ler("plano"),s=await ler("estado"),h=await ler("hist"),w=await ler("peso"),c=await ler("cfg");
   ultimo=(await ler("ultimoBackup"))||null;
   P=limpaPlano(p)||clone(DEF);S=migra(s);H=limpaHist(h);W=limpaPeso(w);
+  if(c&&["both","sound","vibrate"].indexOf(c.alert)>=0)CFG=c;
   if(s&&!(s.done&&s.log))sS();
   draw();info();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
