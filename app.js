@@ -71,10 +71,10 @@ function vT(){
     var n=Number(x.s)||0,L=S.log[x.id]||[],u=ultimoReg(x.id),f=0,rows="",on=S.done[x.id]===true,id=q(x.id);
     for(var i=0;i<n;i++){var a=L[i]||{k:"",r:""},us=u&&u.sets[i];if(a.k||a.r)f++;
       rows+='<div class="sr"><span>Série '+(i+1)+'</span><input data-k="'+id+'" data-i="'+i+'" inputmode="decimal" placeholder="'+q(us&&us.k||"0")+'" value="'+q(a.k)+'" aria-label="Carga da série '+(i+1)+' em kg"><span class="u">kg</span><input data-r="'+id+'" data-i="'+i+'" inputmode="numeric" placeholder="'+q(us&&us.r||x.r)+'" value="'+q(a.r)+'" aria-label="Repetições da série '+(i+1)+'"><span class="u">reps</span></div>'}
-    h+='<div class="ex'+(on?' done':'')+'" style="--c:'+s.c+'"><input type="checkbox" id="c_'+id+'" data-id="'+id+'"'+(on?' checked':'')+' aria-label="Concluído"><div class="t"><label class="n" for="c_'+id+'">'+q(x.n)+'</label>'+(x.d?'<div class="d">'+q(x.d)+'</div>':'')+
+    h+='<div class="ex'+(on?' done':'')+'" style="--c:'+s.c+'" data-xid="'+id+'"><input type="checkbox" id="c_'+id+'" data-id="'+id+'"'+(on?' checked':'')+' aria-label="Concluído"><div class="t"><label class="n" for="c_'+id+'">'+q(x.n)+'</label>'+(x.d?'<div class="d">'+q(x.d)+'</div>':'')+
       (u?'<div class="lst">Último treino ('+fmtD(u.d)+'): '+q(u.sets.map(txtSet).join(" · "))+'</div>':'')+
       (n?'<details data-ex="'+id+'" data-n="'+n+'"'+(ab[x.id]?' open':'')+'><summary>Séries <span>('+f+'/'+n+')</span></summary>'+rows+'</details>':'')+
-      '</div><div class="s">'+n+'×'+q(x.r)+'</div></div>'});
+      '</div><div class="s">'+n+'×'+q(x.r)+'</div><button class="hd" data-x="'+id+'" aria-label="Reordenar '+q(x.n)+': arraste, ou use as setas para cima e para baixo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'});
   h+='<button class="btn pri big" data-a="fin">Concluir Treino</button><p class="prog">Abra "Séries" para anotar carga e repetições de cada série. Ao concluir, o treino vai para o Histórico, as marcações são desmarcadas e as cargas ficam preenchidas como referência. Tudo fica salvo neste aparelho.</p>';
   return h}
 function listaEx(){var m={},o=[];P.ses.forEach(function(s){s.ex.forEach(function(x){if(!m[x.id]){m[x.id]=1;o.push({id:x.id,n:x.n,g:s.t})}})});
@@ -90,6 +90,75 @@ function vH(){
   else{h+='<p class="prog">Maior carga de cada treino, do mais recente ao mais antigo.</p><ul class="hl">';
     itens.reverse().forEach(function(i){h+='<li><span>'+fmtD(i.d)+'</span><span><b>'+String(i.m.k).replace(".",",")+' kg</b>'+(i.m.r?' × '+i.m.r:'')+'<span class="tr '+(i.t=="▲"?"up":i.t=="▼"?"dw":"")+'">'+i.t+'</span></span></li>'});h+='</ul>'}
   return h+'</div>'}
+/* ---------- Calendário ---------- */
+var cm={y:new Date().getFullYear(),m:new Date().getMonth()},cd=hoje(),armH=null;
+function chave(y,m,d){return y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2)}
+function dsem(k){var p=k.split("-");return (new Date(+p[0],+p[1]-1,+p[2]).getDay()+6)%7}
+function corSes(id){var s=ses(id);return s?s.c:"#7a7e88"}
+function vC(){
+  var hj=hoje(),y=cm.y,m=cm.m,ini=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),cont=0,dias={};
+  var tit=new Date(y,m,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  H.forEach(function(e){(dias[e.d]=dias[e.d]||[]).push(e)});
+  var h='<div class="cal-h"><button class="ib" data-cal="prev" aria-label="Mês anterior">‹</button><b>'+q(tit)+'</b><button class="ib" data-cal="next" aria-label="Próximo mês">›</button></div><div class="cal">';
+  DN.forEach(function(n){h+='<div class="wd">'+n+'</div>'});
+  for(var i=0;i<ini;i++)h+='<div></div>';
+  for(var d=1;d<=nd;d++){
+    var k=chave(y,m,d),es=dias[k]||[],sp=ses(P.week[dsem(k)]),dots="";
+    if(es.length)cont++;
+    es.forEach(function(e){dots+='<span class="dot" style="--c:'+corSes(e.sid)+'"></span>'});
+    if(sp&&k>=hj&&!es.some(function(e){return e.sid==sp.id}))dots+='<span class="dot pl" style="--c:'+sp.c+'"></span>';
+    h+='<button class="cd'+(k==hj?' today':'')+'" data-cd="'+k+'" aria-pressed="'+(k==cd)+'" aria-label="'+d+' de '+q(tit)+(es.length?', treino feito':'')+'">'+d+'<span class="dots">'+dots+'</span></button>';
+  }
+  h+='</div><p class="prog">'+cont+(cont==1?' dia treinado':' dias treinados')+' neste mês. Bolinha cheia: treino feito. Aro: treino previsto pela rotina semanal (aba Editar).</p><button class="btn" data-cal="today">Ir para hoje</button>';
+  var es2=dias[cd]||[],w=dsem(cd),sp2=ses(P.week[w]);
+  h+='<div class="sec">'+DN[w]+', '+fmtD(cd)+'</div><div class="card">';
+  if(es2.length)es2.forEach(function(e){var key=e.d+"|"+e.sid;
+    h+='<div class="cdv" style="--c:'+corSes(e.sid)+'"><b>'+q(e.t)+'</b>';
+    e.ex.forEach(function(x){h+='<div class="d"><b>'+q(x.n)+'</b>'+(x.sets.length?': '+q(x.sets.map(txtSet).join(" · ")):"")+'</div>'});
+    h+='<button class="btn dg" data-a="delh" data-d="'+e.d+'" data-sid="'+q(e.sid)+'">'+(armH==key?'Toque de novo para excluir':'Excluir registro')+'</button></div>'});
+  else if(sp2)h+='<p class="prog" style="margin:0">'+(cd>=hj?'Previsto: ':'Sem registro. Rotina do dia: ')+'<b>'+q(sp2.t)+'</b>.</p>'+(cd>=hj?'<button class="btn" data-a="goto" data-wd="'+w+'">Ver treino</button>':'');
+  else h+='<p class="prog" style="margin:0">'+(cd>=hj?'Folga prevista.':'Sem registro neste dia.')+'</p>';
+  return h+'</div>'}
+
+/* ---------- Reordenar exercícios arrastando ---------- */
+var dg=null,dly=0,draf=0;
+app.addEventListener("pointerdown",function(e){
+  var h=e.target.closest&&e.target.closest(".hd");if(!h||(e.pointerType=="mouse"&&e.button!==0))return;
+  var el=h.closest(".ex");if(!el)return;
+  e.preventDefault();dg=el;dly=e.clientY;el.classList.add("drag");document.body.classList.add("dragging");
+  window.addEventListener("pointermove",dmove,{passive:false});
+  window.addEventListener("pointerup",dfim);window.addEventListener("pointercancel",dfim);
+  dloop();
+});
+function dmove(e){if(!dg)return;e.preventDefault();dly=e.clientY}
+function dloop(){
+  if(!dg)return;
+  if(dly<90)window.scrollBy(0,-10);else if(dly>window.innerHeight-90)window.scrollBy(0,10);
+  var lst=[].slice.call(app.querySelectorAll(".ex")).filter(function(x){return x!==dg}),alvo=null;
+  for(var i=0;i<lst.length;i++){var r=lst[i].getBoundingClientRect();if(dly<r.top+r.height/2){alvo=lst[i];break}}
+  if(alvo){if(dg.nextElementSibling!==alvo)alvo.parentNode.insertBefore(dg,alvo)}
+  else if(lst.length){var u=lst[lst.length-1];if(u.nextElementSibling!==dg)u.parentNode.insertBefore(dg,u.nextSibling)}
+  draf=requestAnimationFrame(dloop);
+}
+function dfim(){
+  if(!dg)return;
+  cancelAnimationFrame(draf);
+  window.removeEventListener("pointermove",dmove);window.removeEventListener("pointerup",dfim);window.removeEventListener("pointercancel",dfim);
+  dg.classList.remove("drag");document.body.classList.remove("dragging");dg=null;
+  var s=ses(P.week[sel]);if(!s)return;
+  var mapa={};s.ex.forEach(function(x){mapa[x.id]=x});
+  var nov=[].slice.call(app.querySelectorAll(".ex")).map(function(x){return mapa[x.dataset.xid]}).filter(Boolean);
+  if(nov.length==s.ex.length&&nov.some(function(x,i){return x!==s.ex[i]})){s.ex=nov;sP()}
+}
+app.addEventListener("keydown",function(e){
+  var h=e.target.closest&&e.target.closest(".hd");if(!h||(e.key!="ArrowUp"&&e.key!="ArrowDown"))return;
+  e.preventDefault();var s=ses(P.week[sel]);if(!s)return;
+  var id=h.dataset.x,i=s.ex.findIndex(function(x){return x.id==id}),j=i+(e.key=="ArrowUp"?-1:1);
+  if(i<0||j<0||j>=s.ex.length)return;
+  var t=s.ex[i];s.ex[i]=s.ex[j];s.ex[j]=t;sP();draw();
+  [].slice.call(app.querySelectorAll(".hd")).forEach(function(n){if(n.dataset.x==id)n.focus()});
+});
+
 function vE(){
   var h='<div class="sec">Dias da semana</div><div class="card">';
   for(var i=0;i<7;i++){h+='<div class="row"><span class="dn">'+DN[i]+'</span><select data-wk="'+i+'" aria-label="Treino de '+DN[i]+'"><option value="">Folga</option>';
@@ -106,7 +175,7 @@ function vE(){
     h+='<button class="btn" data-a="add" data-s="'+si+'">+ Exercício</button><button class="btn dg" data-a="rms" data-s="'+si+'">Excluir treino</button></div>'});
   h+='<button class="btn" data-a="new">+ Novo treino</button><div class="sec">Outros</div><button class="btn" data-a="clr">Desmarcar exercícios</button><button class="btn dg" data-a="rst">'+(arm?'Toque de novo para confirmar':'Restaurar plano padrão')+'</button>';
   return h}
-function draw(){app.innerHTML=mode=="t"?vT():mode=="h"?vH():vE();
+function draw(){app.innerHTML=mode=="t"?vT():mode=="c"?vC():mode=="h"?vH():vE();
   document.getElementById("bk").hidden=mode!="e";
   document.querySelectorAll(".mode button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m==mode)})}
 
@@ -129,13 +198,17 @@ function concluir(){
 }
 
 /* ---------- Eventos ---------- */
-document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;draw();window.scrollTo(0,0)}});
+document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;draw();window.scrollTo(0,0)}});
 app.addEventListener("toggle",function(e){var t=e.target;if(t.dataset&&t.dataset.ex)ab[t.dataset.ex]=t.open},true);
 app.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
   if(d.day!=null){sel=+d.day;draw();return}
+  if(d.cal){if(d.cal=="prev"){cm.m--;if(cm.m<0){cm.m=11;cm.y--}}else if(d.cal=="next"){cm.m++;if(cm.m>11){cm.m=0;cm.y++}}else{var hj=new Date();cm={y:hj.getFullYear(),m:hj.getMonth()};cd=hoje()}armH=null;draw();return}
+  if(d.cd){cd=d.cd;armH=null;draw();return}
   if(d.col){P.ses[+d.s].c=d.col;sP();draw();return}
   var a=d.a;if(!a)return;if(a!="rst")arm=false;
   if(a=="fin"){concluir();return}
+  if(a=="goto"){sel=+d.wd;mode="t";draw();window.scrollTo(0,0);return}
+  if(a=="delh"){var key=d.d+"|"+d.sid;if(armH!=key){armH=key;draw();return}H=H.filter(function(e){return!(e.d==d.d&&e.sid==d.sid)});armH=null;sH();info();draw();return}
   var s=P.ses[+d.s],i=+d.e,t;
   if(a=="up"&&i>0){t=s.ex[i];s.ex[i]=s.ex[i-1];s.ex[i-1]=t}
   else if(a=="dn"&&i<s.ex.length-1){t=s.ex[i];s.ex[i]=s.ex[i+1];s.ex[i+1]=t}
