@@ -63,7 +63,7 @@ function iniciado(s){var t=S.t0&&S.t0[s.id];return t&&Date.now()-t<=LIM?t:0}
 function progTxt(s){var f=0,n=0;s.ex.forEach(function(x){if(S.done[x.id])f++;n+=Number(x.s)||0});var t=iniciado(s);return f+"/"+s.ex.length+" exercícios concluídos · "+n+" séries"+(t?" · iniciado às "+hhmm(t):"")}
 function setLog(id,i,c,v){var L=S.log[id]=S.log[id]||[];while(L.length<=i)L.push({k:"",r:""});L[i][c]=v}
 
-/* ---------- Gesto: arrastar 2x para cima para revelar a barra da semana ---------- */
+/* ---------- Gesto: arrastar 2x para baixo para revelar a barra da semana ---------- */
 var swY0=0,swCnt=0,swTm=0,swLastDir=0;
 document.addEventListener("touchstart",function(e){
   if(mode!="t"||e.touches.length!==1||dg)return;
@@ -71,10 +71,10 @@ document.addEventListener("touchstart",function(e){
 },{passive:true});
 document.addEventListener("touchend",function(e){
   if(mode!="t"||!swY0||dg)return;
-  var y1=e.changedTouches[0].clientY,dy=swY0-y1;
+  var y1=e.changedTouches[0].clientY,dy=y1-swY0;
   swY0=0;
   if(Math.abs(dy)<45)return; // ignora toques curtos
-  var dir=dy>0?1:-1; // 1 = arrastou dedo para cima, -1 = arrastou dedo para baixo
+  var dir=dy>0?1:-1; // 1 = arrastou dedo para baixo, -1 = arrastou dedo para cima
   if(dir===swLastDir){swCnt++}else{swCnt=1;swLastDir=dir}
   clearTimeout(swTm);
   swTm=setTimeout(function(){swCnt=0;swLastDir=0},1500);
