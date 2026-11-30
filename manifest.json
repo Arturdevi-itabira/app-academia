@@ -1,6 +1,6 @@
 {
-  "name": "Plano de hipertrofia",
-  "short_name": "Treino",
+  "name": "Ficha de treino",
+  "short_name": "Ficha de treino",
   "description": "Plano de treino com anotação de pesos, funciona offline.",
   "start_url": "./",
   "scope": "./",
