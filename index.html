@@ -15,21 +15,7 @@
 </head>
 <body>
 <main>
-<h1 class="sr">Ficha de treino</h1>
-<div class="topbar">
-  <nav class="mode" aria-label="Modo">
-    <button data-m="t" aria-pressed="true">Treino</button>
-    <button data-m="c" aria-pressed="false">Calendário</button>
-    <button data-m="h" aria-pressed="false">Histórico</button>
-    <button data-m="e" aria-pressed="false">Editar</button>
-  </nav>
-  <button class="cfg-btn" id="cfgbtn" aria-label="Configurações" title="Configurações">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
-  </button>
-</div>
+<h1 class="sronly">Ficha de treino</h1>
 <div id="app"></div>
 <section class="bk" id="bk" aria-label="Backup" hidden>
 <div class="sec">Backup</div>
@@ -42,6 +28,23 @@
 </div>
 </section>
 </main>
+
+<nav class="bnav" aria-label="Navegação">
+  <div class="bnav-in">
+    <button data-m="t" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Treino</span></button>
+    <button data-m="c" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendário</span></button>
+    <button data-m="h" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-7M21 18H3"/></svg><span>Histórico</span></button>
+    <button id="menubtn" aria-pressed="false" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  </div>
+</nav>
+
+<div id="menumodal" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sh-bd" data-menu="close"></div>
+  <div class="menu-box">
+    <button data-menu="edit">Editar treinos</button>
+    <button data-menu="cfg">Configurações</button>
+  </div>
+</div>
 
 <div id="rt" class="rt" hidden role="group" aria-label="Cronômetro de descanso">
 <div class="rtp"><i id="rtbar"></i></div>

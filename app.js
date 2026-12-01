@@ -60,7 +60,9 @@ function hhmm(ms){return new Date(ms).toLocaleTimeString("pt-BR",{hour:"2-digit"
 function fmtDur(m){return m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+("0"+m%60).slice(-2)+" min":"")}
 function marcaInicio(s){S.t0=S.t0||{};var t=S.t0[s.id];if(!t||Date.now()-t>LIM)S.t0[s.id]=Date.now()}
 function iniciado(s){var t=S.t0&&S.t0[s.id];return t&&Date.now()-t<=LIM?t:0}
-function progTxt(s){var f=0,n=0;s.ex.forEach(function(x){if(S.done[x.id])f++;n+=Number(x.s)||0});var t=iniciado(s);return f+"/"+s.ex.length+" exercícios concluídos · "+n+" séries"+(t?" · iniciado às "+hhmm(t):"")}
+function progTxt(s){var f=0,n=0;s.ex.forEach(function(x){if(S.done[x.id])f++;n+=Number(x.s)||0});return f+"/"+s.ex.length+" concluídos · "+n+" séries"}
+function progPct(s){var f=0;s.ex.forEach(function(x){if(S.done[x.id])f++});return s.ex.length?Math.round(f/s.ex.length*100):0}
+function progUp(s){var p=app.querySelector(".head p"),b=app.querySelector(".pbar i");if(p)p.textContent=progTxt(s);if(b)b.style.width=progPct(s)+"%"}
 function setLog(id,i,c,v){var L=S.log[id]=S.log[id]||[];while(L.length<=i)L.push({k:"",r:""});L[i][c]=v}
 
 /* ---------- Telas ---------- */
@@ -72,18 +74,18 @@ function vT(){
     h+='</div>';
   }
   var s=ses(P.week[sel]);
-  if(!s){h+='<div class="head" style="--c:#7a7e88"><h2>Folga</h2><p>Sem treino neste dia. Para mudar, use a aba Editar.</p></div>';return h}
-  h+='<div class="head" style="--c:'+s.c+'"><h2>'+q(s.t)+'</h2><p>'+progTxt(s)+'</p></div>';
+  if(!s){h+='<div class="head" style="--c:#7a7e88"><h2>Folga</h2><p>Sem treino neste dia. Para mudar, abra Menu › Editar treinos.</p></div>';return h}
+  h+='<div class="head" style="--c:'+s.c+'"><h2>'+q(s.t)+'</h2><p>'+progTxt(s)+'</p></div><div class="pbar" style="--c:'+s.c+'"><i style="width:'+progPct(s)+'%"></i></div>';
   if(flash){h+='<p class="ok" role="status">'+q(flash)+'</p>';flash=""}
-  if(!s.ex.length)h+='<p class="prog">Nenhum exercício ainda. Adicione na aba Editar.</p>';
+  if(!s.ex.length)h+='<p class="prog">Nenhum exercício ainda. Adicione em Menu › Editar treinos.</p>';
   s.ex.forEach(function(x){
     var n=Number(x.s)||0,L=S.log[x.id]||[],u=ultimoReg(x.id),f=0,rows="",on=S.done[x.id]===true,id=q(x.id);
     for(var i=0;i<n;i++){var a=L[i]||{k:"",r:""},us=u&&u.sets[i];if(a.k||a.r)f++;
       rows+='<div class="sr"><span>Série '+(i+1)+'</span><input data-k="'+id+'" data-i="'+i+'" inputmode="decimal" placeholder="'+q(us&&us.k||"0")+'" value="'+q(a.k)+'" aria-label="Carga da série '+(i+1)+' em kg"><span class="u">kg</span><input data-r="'+id+'" data-i="'+i+'" inputmode="numeric" placeholder="'+q(us&&us.r||x.r)+'" value="'+q(a.r)+'" aria-label="Repetições da série '+(i+1)+'"><span class="u">reps</span></div>'}
-    h+='<div class="ex'+(on?' done':'')+'" style="--c:'+s.c+'" data-xid="'+id+'"><input type="checkbox" id="c_'+id+'" data-id="'+id+'"'+(on?' checked':'')+' aria-label="Concluído"><div class="t"><label class="n" for="c_'+id+'">'+q(x.n)+'</label>'+(x.d?'<div class="d">'+q(x.d)+'</div>':'')+
-      (u?'<div class="lst">Último treino ('+fmtD(u.d)+'): '+q(u.sets.map(txtSet).join(" · "))+'</div>':'')+
-      (n?'<details data-ex="'+id+'" data-n="'+n+'"'+(ab[x.id]?' open':'')+'><summary>Séries <span>('+f+'/'+n+')</span></summary>'+rows+'</details>':'')+
-      '</div><div class="s">'+n+'×'+q(x.r)+'</div><button class="hd" data-x="'+id+'" aria-label="Reordenar '+q(x.n)+': arraste, ou use as setas para cima e para baixo"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'});
+    var info=(x.d?'<div class="d">'+q(x.d)+'</div>':'')+(u?'<div class="lst">Último treino ('+fmtD(u.d)+'): '+q(u.sets.map(txtSet).join(" · "))+'</div>':'');
+    h+='<div class="ex'+(on?' done':'')+'" style="--c:'+s.c+'" data-xid="'+id+'"><input type="checkbox" id="c_'+id+'" data-id="'+id+'"'+(on?' checked':'')+' aria-label="Concluído"><div class="t"><label class="n" for="c_'+id+'">'+q(x.n)+'</label>'+
+      (n?'<details data-ex="'+id+'" data-n="'+n+'"'+(ab[x.id]?' open':'')+'><summary>Séries <span>('+f+'/'+n+')</span></summary>'+info+rows+'</details>':info)+
+      '</div><div class="s">'+n+'×'+q(x.r)+'</div></div>'});
   h+='<button class="btn pri big" data-a="fin">Concluir Treino</button><p class="prog">Abra "Séries" para anotar carga e repetições de cada série. Ao concluir, o treino vai para o Histórico, as marcações são desmarcadas e as cargas ficam preenchidas como referência. Tudo fica salvo neste aparelho.</p>';
   return h}
 function listaEx(){var m={},o=[];P.ses.forEach(function(s){s.ex.forEach(function(x){if(!m[x.id]){m[x.id]=1;o.push({id:x.id,n:x.n,g:s.t})}})});
@@ -192,7 +194,8 @@ shEl.onclick=function(e){
     H=H.filter(function(x){return!(x.d==d.d&&x.sid==d.sid)});armH=null;sH();info();shKeep();draw()}};
 document.addEventListener("keydown",function(e){
   if(e.key=="Escape"){
-    if(!cfgModal.hidden)cfgClose();
+    if(!menuModal.hidden)menuClose();
+    else if(!cfgModal.hidden)cfgClose();
     else if(!shEl.hidden)shClose();
   }
   else if(!shEl.hidden&&(e.key=="ArrowRight"||e.key=="ArrowLeft")&&shT.firstChild)shT.scrollBy({left:(e.key=="ArrowRight"?1:-1)*(shT.firstChild.offsetWidth+12),behavior:"smooth"})});
@@ -276,7 +279,8 @@ function vE(){
 function draw(){app.innerHTML=mode=="t"?vT():mode=="c"?vC():mode=="h"?vH():vE();
   document.getElementById("bk").hidden=mode!="e";
   document.getElementById("rt").hidden=mode!="t";document.body.classList.toggle("rton",mode=="t");
-  document.querySelectorAll(".mode button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m==mode)})}
+  document.querySelectorAll(".bnav [data-m]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m==mode)});
+  menuBtn.setAttribute("aria-pressed",mode=="e")}
 
 /* ---------- Concluir treino ---------- */
 function concluir(){
@@ -299,7 +303,7 @@ function concluir(){
 }
 
 /* ---------- Eventos ---------- */
-document.querySelectorAll(".mode button").forEach(function(b){b.onclick=function(){mode=b.dataset.m;arm=false;armH=null;draw();window.scrollTo(0,0)}});
+document.querySelectorAll(".bnav [data-m]").forEach(function(b){b.onclick=function(){menuClose();mode=b.dataset.m;arm=false;armH=null;draw();window.scrollTo(0,0)}});
 app.addEventListener("toggle",function(e){var t=e.target;if(t.dataset&&t.dataset.ex)ab[t.dataset.ex]=t.open},true);
 app.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
   if(d.day!=null){sel=+d.day;draw();return}
@@ -328,20 +332,26 @@ app.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.da
 app.oninput=function(e){var t=e.target,d=t.dataset;
   if(t.id=="wkg"){wkg=t.value;return}
   if(d.k!=null||d.r!=null){var id=d.k!=null?d.k:d.r;setLog(id,+d.i,d.k!=null?"k":"r",t.value);sS();
-    var s0=ses(P.week[sel]);if(t.value&&s0&&!iniciado(s0)){marcaInicio(s0);sS();var hp=app.querySelector(".head p");if(hp)hp.textContent=progTxt(s0)}
+    var s0=ses(P.week[sel]);if(t.value&&s0&&!iniciado(s0)){marcaInicio(s0);sS();progUp(s0)}
     var dt=t.closest("details"),L=S.log[id],n=+dt.dataset.n,f=0;for(var i=0;i<n;i++)if(L[i]&&(L[i].k||L[i].r))f++;
     dt.querySelector("summary span").textContent="("+f+"/"+n+")";return}
   if(d.sn!=null){var s=P.ses[+d.sn];s.t=t.value;sP();app.querySelectorAll("select[data-wk] option").forEach(function(o){if(o.value==s.id)o.textContent=t.value});return}
   if(d.f){var x=P.ses[+d.s].ex[+d.e];x[d.f]=d.f=="s"?(parseInt(t.value)||0):t.value;sP()}};
 app.onchange=function(e){var t=e.target,d=t.dataset;
   if(d.id){if(t.checked){S.done[d.id]=true;var s1=ses(P.week[sel]);if(s1)marcaInicio(s1)}else delete S.done[d.id];sS();t.closest(".ex").classList.toggle("done",t.checked);
-    var p=app.querySelector(".head p"),s=ses(P.week[sel]);if(p&&s)p.textContent=progTxt(s)}
+    var s=ses(P.week[sel]);if(s)progUp(s)}
   else if(t.id=="wdt"){wdt=t.value||hoje()}
   else if(d.wk!=null){P.week[+d.wk]=t.value||null;sP()}
   else if(d.hx!=null){hx=t.value;draw()}};
 
 /* ---------- Configurações ---------- */
-var cfgModal=document.getElementById("cfgmodal"),cfgBtn=document.getElementById("cfgbtn");
+var cfgModal=document.getElementById("cfgmodal");
+var menuModal=document.getElementById("menumodal"),menuBtn=document.getElementById("menubtn");
+function menuClose(){menuModal.hidden=true}
+menuBtn.onclick=function(){menuModal.hidden=!menuModal.hidden};
+menuModal.onclick=function(e){var b=e.target.closest("[data-menu]");if(!b)return;var a=b.dataset.menu;menuClose();
+  if(a=="edit"){mode="e";arm=false;armH=null;draw();window.scrollTo(0,0)}
+  else if(a=="cfg")cfgOpen()};
 function cfgRender(){
   cfgModal.querySelectorAll(".cfg-opt").forEach(function(b){
     b.setAttribute("aria-pressed",b.dataset.alert==CFG.alert);
@@ -349,7 +359,6 @@ function cfgRender(){
 }
 function cfgOpen(){cfgRender();cfgModal.hidden=false}
 function cfgClose(){cfgModal.hidden=true}
-cfgBtn.onclick=cfgOpen;
 cfgModal.onclick=function(e){
   var b=e.target.closest("[data-cfg],[data-alert],#cfgtest");if(!b)return;
   if(b.dataset.cfg=="close"){cfgClose();return}
